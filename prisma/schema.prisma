@@ -44,5 +44,5 @@ model LearningSession {
   notes    String?
   loggedAt DateTime @default(now())
 
-  @@index([userId, loggedAt])
+  @@index([userId, loggedAt]) 
 }

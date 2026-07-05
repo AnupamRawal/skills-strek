@@ -1,0 +1,45 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { createClient } from "@/utils/supabase/server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+export async function loginAction(formData: FormData) {
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    redirect("/login?error=" + encodeURIComponent(error.message));
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}
+
+export async function signupAction(formData: FormData) {
+  const email = String(formData.get("email"));
+  const password = String(formData.get("password"));
+  const username = String(formData.get("username"));
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) redirect("/login?error=" + encodeURIComponent(error.message));
+
+  // Mirror the auth user into our own table (id matches auth.users.id) so the
+  // rest of the app can key off Prisma + username.
+  if (data.user) {
+    await prisma.user.create({
+      data: { id: data.user.id, email, username },
+    });
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}

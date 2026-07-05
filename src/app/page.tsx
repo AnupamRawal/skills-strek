@@ -10,7 +10,7 @@ export default function Home() {
         day.
       </p>
       <Link
-        href="/signup"
+        href="/login"
         className="rounded-lg bg-neutral-900 px-6 py-3 text-white transition hover:bg-neutral-700"
       >
         Start your streak
